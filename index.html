@@ -889,6 +889,46 @@
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
+
+  /* ═══════════════ VISUAL POLISH ═══════════════ */
+  html { scroll-behavior: smooth; }
+  ::selection { background: var(--gold); color: var(--emerald-deep); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+  .topbar.is-scrolled {
+    box-shadow: 0 10px 30px -12px rgba(6,65,74,.35);
+    backdrop-filter: blur(10px);
+  }
+
+  .section__title { position: relative; padding-bottom: .9rem; }
+  .section__title::after {
+    content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 64px; height: 3px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .card { will-change: transform; }
+  .card__art { transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .card:hover .card__art { transform: scale(1.07); }
+  .card:hover { border-color: var(--gold-soft); }
+
+  .btn--gold:hover { box-shadow: 0 10px 26px -10px rgba(184,151,90,.65); }
+  .btn--ghost:hover { border-color: var(--gold); color: var(--gold-soft); }
+
+  .contact__card { transition: transform .25s, box-shadow .25s, border-color .25s; }
+  .contact__card:hover { transform: translateY(-4px); border-color: var(--gold-soft); }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.reveal-in { opacity: 1; transform: none; }
+  .reveal:nth-child(2) { transition-delay: .1s; }
+  .reveal:nth-child(3) { transition-delay: .2s; }
+  .reveal:nth-child(4) { transition-delay: .3s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .card__art, .card, .contact__card { transition: none; }
+  }
 </style>
 
 <script>
@@ -1108,6 +1148,26 @@
       slides[i].classList.add("is-active");
       dots[i].classList.add("is-active");
     }, 10000);
+  })();
+
+  /* ── جلوه‌های بصری: ظاهر شدن نرم بخش‌ها هنگام اسکرول + سایه‌ی هدر ── */
+  (function initPolish() {
+    var topbar = $(".topbar");
+    if (topbar) {
+      window.addEventListener("scroll", function () {
+        topbar.classList.toggle("is-scrolled", window.scrollY > 24);
+      }, { passive: true });
+    }
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
+    var targets = $$(".card, .cat__banner, .section__head, .contact__card, .about__text, .about__frame, .club__grid");
+    targets.forEach(function (el) { el.classList.add("reveal"); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("reveal-in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    targets.forEach(function (el) { io.observe(el); });
   })();
 })();
 </script>
